@@ -1,3 +1,5 @@
+> Read the full article on Numoru: https://numoru.com/en/contributions/mcp-desde-cero-go-postgres-gmail
+
 # mcp-office-assistant
 
 Minimal Go MCP server exposing Postgres (with RLS), Gmail and Google Calendar as tools.
