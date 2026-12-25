@@ -1,8 +1,0 @@
-name = "mcp-office-numoru"
-main = "./build/worker.wasm"
-compatibility_date = "2026-03-01"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "mcp-office"
-database_id = "REPLACE_ME"
