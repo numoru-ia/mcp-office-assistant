@@ -1,3 +1,4 @@
+// Command server runs mcp-office-assistant over stdio (default) or streamable HTTP.
 package main
 
 import (
@@ -14,22 +15,28 @@ import (
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+
 	pool, err := pgxpool.New(context.Background(), os.Getenv("DATABASE_URL"))
 	if err != nil {
 		logger.Error("pgxpool", "err", err)
 		os.Exit(1)
 	}
+	defer pool.Close()
+
 	authSvc := auth.New(pool, os.Getenv("GOOGLE_CLIENT_ID"), os.Getenv("GOOGLE_CLIENT_SECRET"))
 
+	// One process serves one principal: the opaque token comes from the
+	// environment, never from tool arguments the model could write.
+	token := os.Getenv("MCP_OPAQUE_TOKEN")
+
 	srv := server.NewMCPServer(
-		"numoru-office-assistant", "0.2.0",
-		server.WithToolCapabilities(true),
-		server.WithResourceCapabilities(true),
+		"numoru-office-assistant", "0.3.0",
+		server.WithToolCapabilities(false),
 		server.WithLogging(),
 	)
-	tools.RegisterPostgres(srv, pool, authSvc)
-	tools.RegisterGmail(srv, authSvc)
-	tools.RegisterCalendar(srv, authSvc)
+	tools.RegisterPostgres(srv, pool, authSvc, token)
+	tools.RegisterGmail(srv)
+	tools.RegisterCalendar(srv)
 
 	switch os.Getenv("MCP_TRANSPORT") {
 	case "http":
