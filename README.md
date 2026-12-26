@@ -7,7 +7,7 @@
 
 > **A small Go [Model Context Protocol](https://modelcontextprotocol.io) server** that lets an MCP client (Claude Desktop, Claude Code, Cursor…) query Postgres with tenant isolation enforced by Postgres row-level security.
 
-Companion to the article [MCP desde cero: servidor en Go con Postgres, Gmail y Calendar](https://numoru.com/es/contributions/mcp-desde-cero-go-postgres-gmail).
+Companion to the article [Connect your AI agent to your data without mixing customers](https://numoru.com/en/contributions/mcp-desde-cero-go-postgres-gmail) ([es](https://numoru.com/es/contributions/mcp-desde-cero-go-postgres-gmail), [pt](https://numoru.com/pt/contributions/mcp-desde-cero-go-postgres-gmail)).
 
 ## What is real and what is simulated
 
@@ -69,6 +69,8 @@ One process serves one principal: the token comes from `MCP_OPAQUE_TOKEN`, never
 MCP_TRANSPORT=http MCP_PORT=8080 ./bin/mcp-office-assistant
 ```
 
+The endpoint is `http://localhost:8080/mcp`. Clients must send `Accept: application/json, text/event-stream` and, after `initialize`, the `Mcp-Session-Id` header the server returns.
+
 HTTP mode uses the same single `MCP_OPAQUE_TOKEN`. There is no per-request authentication, so do not expose it to the internet as a multi-user service.
 
 ### Docker
@@ -76,6 +78,18 @@ HTTP mode uses the same single `MCP_OPAQUE_TOKEN`. There is no per-request authe
 ```bash
 docker build -t mcp-office-assistant .
 ```
+
+`DATABASE_URL` must point at a host the container can reach (not `localhost` of your machine).
+
+```bash
+# stdio: keep stdin open with -i
+docker run -i --rm -e DATABASE_URL=... -e MCP_OPAQUE_TOKEN=... mcp-office-assistant
+
+# streamable HTTP on http://localhost:8080/mcp
+docker run --rm -p 8080:8080 -e MCP_TRANSPORT=http -e DATABASE_URL=... -e MCP_OPAQUE_TOKEN=... mcp-office-assistant
+```
+
+Some clients rewrite tool names that contain dots: Claude Code lists `pg.query` as `pg_query`.
 
 ## Configuration
 
